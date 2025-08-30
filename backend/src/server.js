@@ -6,7 +6,8 @@ import authRoutes from './routes/authRoutes.js'
 import donationRoutes from './routes/donationRoutes.js'
 import requestRoutes from './routes/requestRoutes.js'
 import { errorHandler } from './middleware/errorHandler.js'
-import { getPlatformStats } from './controllers/statsController.js'
+import { getPlatformStats, getRecentActivities } from './controllers/statsController.js'
+import { addClient, removeClient } from './utils/realTimeUtils.js'
 
 const app = express()
 
@@ -20,11 +21,38 @@ app.use(cors());
 
 // Health
 app.get('/api/health',(req, res)=>{
-    res.json({ status: 'OK', message: 'ShareButes API is running', timestamp: new Date().toISOString() })
+    res.json({ status: 'OK', message: 'ShareBites API is running', timestamp: new Date().toISOString() })
 })
 
 // Global platform stats
 app.get('/api/stats', getPlatformStats)
+
+// Recent activities for dashboard
+app.get('/api/stats/activities', getRecentActivities)
+
+// SSE endpoint for real-time updates
+app.get('/api/events', (req, res) => {
+  res.writeHead(200, {
+    'Content-Type': 'text/event-stream',
+    'Cache-Control': 'no-cache',
+    'Connection': 'keep-alive',
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Headers': 'Cache-Control'
+  });
+
+  // Send initial connection message
+  res.write(`data: ${JSON.stringify({ type: 'connected', message: 'Connected to real-time updates' })}\n\n`);
+
+  // Add client to the set
+  addClient(res);
+
+  // Remove client when connection closes
+  req.on('close', () => {
+    removeClient(res);
+  });
+});
+
+
 
 // Routes
 app.use("/api/auth", authRoutes)

@@ -1,6 +1,8 @@
 import Donation from '../models/Donation.js';
 import User from '../models/User.js';
 import { asyncHandler } from '../middleware/errorHandler.js';
+import { broadcastUpdate } from '../utils/realTimeUtils.js';
+import { reverseGeocode } from '../utils/googleMapsUtils.js';
 
 // @desc    Create new donation
 // @route   POST /api/donations
@@ -46,6 +48,38 @@ export const createDonation = asyncHandler(async (req, res) => {
     });
   }
 
+  // Process location - prioritize frontend's formatted address, use backend geocoding as fallback
+  let processedLocation = location;
+  
+  // If frontend already provided a formatted address, use it
+  if (location && location.formattedAddress) {
+    processedLocation = {
+      ...location,
+      formattedAddress: location.formattedAddress
+    };
+  } else if (location && location.coordinates && location.coordinates.coordinates) {
+    // Fallback: try backend geocoding if frontend didn't provide formatted address
+    const [lng, lat] = location.coordinates.coordinates;
+    
+    // Get full formatted address from Google Maps API
+    const geocodedAddress = await reverseGeocode(lat, lng);
+    
+    if (geocodedAddress) {
+      // Update location with full formatted address from geocoding
+      processedLocation = {
+        ...location,
+        address: {
+          street: geocodedAddress.street,
+          city: geocodedAddress.city,
+          state: geocodedAddress.state,
+          zipCode: geocodedAddress.zipCode,
+          country: geocodedAddress.country
+        },
+        formattedAddress: geocodedAddress.formattedAddress
+      };
+    }
+  }
+
   // Create donation
   const donation = await Donation.create({
     donor: req.user._id,
@@ -58,7 +92,7 @@ export const createDonation = asyncHandler(async (req, res) => {
     preparationTime,
     expiryTime,
     pickupTime,
-    location,
+    location: processedLocation,
     images: images || [],
     tags: tags || [],
     isUrgent: isUrgent || false,
@@ -68,6 +102,18 @@ export const createDonation = asyncHandler(async (req, res) => {
 
   // Populate donor information
   await donation.populate('donor', 'name organization');
+
+  // Broadcast real-time update
+  broadcastUpdate('donation_created', {
+    donation: {
+      id: donation._id,
+      title: donation.title,
+      quantity: donation.quantity,
+      status: donation.status,
+      donor: donation.donor,
+      createdAt: donation.createdAt
+    }
+  });
 
   res.status(201).json({
     success: true,
@@ -251,6 +297,16 @@ export const updateDonation = asyncHandler(async (req, res) => {
     }
   ).populate('donor', 'name organization');
 
+  // Broadcast real-time update
+  broadcastUpdate('donation_updated', {
+    donation: {
+      id: updatedDonation._id,
+      title: updatedDonation.title,
+      status: updatedDonation.status,
+      updatedAt: updatedDonation.updatedAt
+    }
+  });
+
   res.json({
     success: true,
     message: 'Donation updated successfully',
@@ -288,6 +344,11 @@ export const deleteDonation = asyncHandler(async (req, res) => {
   }
 
   await Donation.findByIdAndDelete(req.params.id);
+
+  // Broadcast real-time update
+  broadcastUpdate('donation_deleted', {
+    donationId: req.params.id
+  });
 
   res.json({
     success: true,
@@ -336,6 +397,17 @@ export const claimDonation = asyncHandler(async (req, res) => {
   await donation.populate('donor', 'name organization');
   await donation.populate('claimedBy', 'name organization');
 
+  // Broadcast real-time update
+  broadcastUpdate('donation_claimed', {
+    donation: {
+      id: donation._id,
+      title: donation.title,
+      status: donation.status,
+      claimedBy: donation.claimedBy,
+      claimedAt: donation.claimedAt
+    }
+  });
+
   res.json({
     success: true,
     message: 'Donation claimed successfully',
@@ -378,6 +450,16 @@ export const markAsPickedUp = asyncHandler(async (req, res) => {
   // Populate updated donation
   await donation.populate('donor', 'name organization');
   await donation.populate('claimedBy', 'name organization');
+
+  // Broadcast real-time update
+  broadcastUpdate('donation_picked_up', {
+    donation: {
+      id: donation._id,
+      title: donation.title,
+      status: donation.status,
+      pickedUpAt: donation.pickedUpAt
+    }
+  });
 
   res.json({
     success: true,

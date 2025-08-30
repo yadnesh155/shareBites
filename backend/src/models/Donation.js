@@ -68,8 +68,7 @@ const donationSchema = new mongoose.Schema({
       state: String,
       zipCode: String,
       country: {
-        type: String,
-        default: 'United States'
+        type: String
       }
     },
     coordinates: {
@@ -82,6 +81,11 @@ const donationSchema = new mongoose.Schema({
         type: [Number],
         required: true
       }
+    },
+    formattedAddress: {
+      type: String,
+      trim: true,
+      maxlength: [500, 'Formatted address cannot exceed 500 characters']
     },
     pickupInstructions: {
       type: String,

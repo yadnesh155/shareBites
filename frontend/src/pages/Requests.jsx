@@ -3,6 +3,7 @@ import { FaSearch, FaMapMarkerAlt, FaClock, FaUtensils, FaUsers } from "react-ic
 import { toast } from "react-toastify";
 import api from "../api/api";
 import { useNavigate } from "react-router-dom";
+import useRealTime from "../hooks/useRealTime";
 
 const Requests = () => {
   const navigate = useNavigate();
@@ -17,28 +18,42 @@ const Requests = () => {
     description: d.description,
     quantity: `${d.quantity?.amount || 0} ${d.quantity?.unit || "meals"}`,
     urgency: d.isUrgent ? "high" : "medium",
-    location: d.fullAddress || d.location?.address?.street || "",
+    location: d.location?.formattedAddress || d.location?.address?.street || d.fullAddress || "Location not specified",
     contactPhone: d.donor?.phone || "",
     organizationName: d.donor?.organization || d.donor?.name || "",
     status: d.status || "available",
     postedAt: new Date(d.createdAt).toLocaleString()
   });
 
+  const loadDonations = async () => {
+    setIsLoading(true);
+    try {
+      const { data } = await api.get("/donations", { params: { page: 1, limit: 12, status: "available", sortBy: "createdAt", sortOrder: "desc" } });
+      const items = (data?.data?.donations || []).map(mapDonationToCard);
+      setDonations(items);
+    } catch (e) {
+      toast.error("Failed to load donations");
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   useEffect(() => {
-    const load = async () => {
-      setIsLoading(true);
-      try {
-        const { data } = await api.get("/donations", { params: { page: 1, limit: 12, status: "available", sortBy: "createdAt", sortOrder: "desc" } });
-        const items = (data?.data?.donations || []).map(mapDonationToCard);
-        setDonations(items);
-      } catch (e) {
-        toast.error("Failed to load donations");
-      } finally {
-        setIsLoading(false);
-      }
-    };
-    load();
+    loadDonations();
   }, []);
+
+  // Real-time updates handler
+  const handleRealTimeUpdate = (data) => {
+    if (data.type === 'donation_created' || data.type === 'donation_claimed' || 
+        data.type === 'donation_updated' || data.type === 'donation_picked_up' || 
+        data.type === 'donation_deleted') {
+      // Refresh donations list immediately
+      loadDonations();
+    }
+  };
+
+  // Initialize real-time connection
+  useRealTime(handleRealTimeUpdate);
 
   const handleBook = async (id) => {
     const token = typeof window !== 'undefined' ? localStorage.getItem('token') : null;
@@ -120,7 +135,7 @@ const Requests = () => {
           <span className="text-sm text-gray-600">{donation.location}</span>
         </div>
         <div className="flex items-center space-x-2">
-          <span className="text-sm text-gray-600">📞 {donation.contactPhone}</span>
+          <span className="text-sm text-gray-600"> {donation.contactPhone}</span>
         </div>
       </div>
 
@@ -143,7 +158,7 @@ const Requests = () => {
               : 'bg-blue-600 text-white hover:bg-blue-700'
           }`}
         >
-          {donation.status !== 'available' ? 'Claimed' : (booking[donation.id] ? 'Booking...' : 'Book')}
+          {donation.status !== 'available' ? 'Claimed' : (booking[donation.id] ? 'Claiming...' : 'Claim')}
         </button>
       </div>
     </div>

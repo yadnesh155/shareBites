@@ -52,7 +52,7 @@ const Login = () => {
             <FaHeart className="text-4xl text-green-600" />
           </div>
           <h2 className="mt-6 text-3xl font-extrabold text-gray-900">
-            Welcome back to ShareButes
+            Welcome back to ShareBites
           </h2>
           <p className="mt-2 text-sm text-gray-600">
             Sign in to continue making a difference

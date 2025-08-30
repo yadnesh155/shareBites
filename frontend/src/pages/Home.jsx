@@ -36,7 +36,7 @@ export default function Home() {
       id: 1,
       name: "Sarah Johnson",
       role: "Restaurant Owner",
-      content: "ShareButes helped us reduce food waste by 80% while supporting our local community. It's a win-win!",
+      content: "ShareBites helped us reduce food waste by 80% while supporting our local community. It's a win-win!",
       rating: 5
     },
     {
@@ -283,7 +283,7 @@ export default function Home() {
       <section className="py-20 bg-gradient-to-br from-indigo-50 to-cyan-50">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
-            <h2 className="text-4xl font-bold text-gray-900 mb-4">Why Choose ShareButes?</h2>
+            <h2 className="text-4xl font-bold text-gray-900 mb-4">Why Choose ShareBites?</h2>
             <p className="text-xl text-gray-600 max-w-2xl mx-auto">
               Built with safety, efficiency, and community impact in mind
             </p>
@@ -361,30 +361,7 @@ export default function Home() {
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-20 bg-gradient-to-br from-gray-900 via-indigo-900 to-black text-white">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
-          <h2 className="text-4xl font-bold mb-6">Ready to Make a Difference?</h2>
-          <p className="text-xl text-gray-300 mb-8">
-            Join thousands of people who are already helping reduce food waste and feed those in need
-          </p>
-          <div className="flex flex-col sm:flex-row justify-center gap-4">
-            <Link
-              to="/register"
-              className="bg-gradient-to-r from-yellow-500 to-orange-500 text-gray-800 px-8 py-4 rounded-lg font-bold text-lg hover:from-yellow-400 hover:to-orange-400 transition-all duration-300 transform hover:scale-105 flex items-center justify-center space-x-2 shadow-2xl"
-            >
-              <span>Get Started Today</span>
-              <FaArrowRight />
-            </Link>
-            <Link
-              to="/donate"
-              className="border-2 border-white/30 text-white px-8 py-4 rounded-lg font-bold text-lg hover:bg-white/10 transition-all duration-300 transform hover:scale-105 backdrop-blur-sm"
-            >
-              Browse Donations
-            </Link>
-          </div>
-        </div>
-      </section>
+
     </div>
   );
 }

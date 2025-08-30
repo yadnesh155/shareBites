@@ -31,7 +31,7 @@ app.use('/api/requests', requestRoutes);
 app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'OK', 
-    message: 'ShareButes API is running',
+    message: 'ShareBites API is running',
     timestamp: new Date().toISOString()
   });
 });
@@ -49,6 +49,6 @@ app.use(errorHandler);
 
 // Start server
 app.listen(PORT, () => {
-  console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`📱 API available at http://localhost:${PORT}/api`);
+  console.log(` Server running on port ${PORT}`);
+  console.log(` API available at http://localhost:${PORT}/api`);
 });

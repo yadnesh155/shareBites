@@ -13,7 +13,7 @@ const Footer = () => {
           <div className="lg:col-span-1">
             <div className="flex items-center space-x-2 mb-4">
               <FaHeart className="text-2xl text-green-400" />
-              <span className="text-2xl font-bold">ShareButes</span>
+              <span className="text-2xl font-bold">ShareBites</span>
             </div>
             <p className="text-gray-300 mb-6 leading-relaxed">
               Connecting food donors with organizations in need. Together, we can reduce food waste and help those who need it most.
@@ -104,15 +104,15 @@ const Footer = () => {
             <div className="space-y-3">
               <div className="flex items-center space-x-3">
                 <FaEnvelope className="text-green-400" />
-                <span className="text-gray-300">hello@sharebutes.com</span>
+                <span className="text-gray-300">ShareBites@gmail.com</span>
               </div>
               <div className="flex items-center space-x-3">
                 <FaPhone className="text-green-400" />
-                <span className="text-gray-300">+1 (555) 123-4567</span>
+                <span className="text-gray-300">+91 9340898222</span>
               </div>
               <div className="flex items-center space-x-3">
                 <FaMapMarkerAlt className="text-green-400" />
-                <span className="text-gray-300">123 Food Street, City, State 12345</span>
+                <span className="text-gray-300"> Kasaba Bawada, kolhapur 416006</span>
               </div>
             </div>
           </div>
@@ -122,7 +122,7 @@ const Footer = () => {
         <div className="border-t border-gray-800 mt-12 pt-8">
           <div className="flex flex-col md:flex-row justify-between items-center">
             <div className="text-gray-400 text-sm mb-4 md:mb-0">
-              © {currentYear} ShareButes. All rights reserved.
+              © {currentYear} ShareBites. All rights reserved.
             </div>
             <div className="flex space-x-6 text-sm">
               <a href="#" className="text-gray-400 hover:text-green-400 transition-colors duration-200">

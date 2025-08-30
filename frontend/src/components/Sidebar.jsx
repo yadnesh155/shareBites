@@ -3,7 +3,6 @@ import { Link, useLocation } from "react-router-dom";
 import { 
   FaHandHoldingHeart, 
   FaUsers, 
-  FaChartLine, 
   FaTrophy,
   FaBell,
   FaCog,
@@ -24,6 +23,8 @@ import {
   FaTimes
 } from "react-icons/fa";
 import { toast } from "react-toastify";
+import api from "../api/api";
+import useRealTime from "../hooks/useRealTime";
 
 const Sidebar = () => {
   const [isCollapsed, setIsCollapsed] = useState(false);
@@ -48,23 +49,42 @@ const Sidebar = () => {
       setUser(JSON.parse(userData));
     }
 
-    // Simulate real-time stats updates
-    const updateStats = () => {
-      setLiveStats({
-        totalDonors: Math.floor(Math.random() * 50) + 150,
-        totalAcceptances: Math.floor(Math.random() * 30) + 80,
-        activeDonations: Math.floor(Math.random() * 20) + 15,
-        pendingRequests: Math.floor(Math.random() * 10) + 5,
-        todayDonations: Math.floor(Math.random() * 15) + 8,
-        thisWeekDonations: Math.floor(Math.random() * 50) + 35
-      });
+    // Fetch real-time stats
+    const fetchLiveStats = async () => {
+      try {
+        const res = await api.get('/stats');
+        const s = res?.data?.data || {};
+        setLiveStats({
+          totalDonors: s.donorsCount || 0,
+          totalAcceptances: s.acceptancesCount || 0,
+          activeDonations: s.activeDonationsCount || 0,
+          pendingRequests: s.pendingRequestsCount || 0,
+          todayDonations: Math.floor((s.activeDonationsCount || 0) * 0.3), // Estimate
+          thisWeekDonations: Math.floor((s.activeDonationsCount || 0) * 2) // Estimate
+        });
+      } catch (error) {
+        console.log('Error fetching live stats:', error);
+      }
     };
 
-    updateStats();
-    const interval = setInterval(updateStats, 5000); // Update every 5 seconds
+    fetchLiveStats();
+    const interval = setInterval(fetchLiveStats, 10000); // Update every 10 seconds
 
     return () => clearInterval(interval);
   }, []);
+
+  // Real-time updates handler
+  const handleRealTimeUpdate = (data) => {
+    if (data.type === 'donation_created' || data.type === 'donation_claimed' || 
+        data.type === 'donation_updated' || data.type === 'donation_picked_up' || 
+        data.type === 'donation_deleted') {
+      // Refresh sidebar stats immediately
+      fetchLiveStats();
+    }
+  };
+
+  // Initialize real-time connection
+  useRealTime(handleRealTimeUpdate);
 
   const handleLogout = () => {
     localStorage.removeItem("token");
@@ -78,10 +98,8 @@ const Sidebar = () => {
 
   const menuItems = [
     { path: "/dashboard", icon: FaHome, label: "Dashboard", badge: null },
-    { path: "/dashboard/realtime", icon: FaCircle, label: "Real-time", badge: null },
     { path: "/dashboard/donations", icon: FaDonate, label: "Donations", badge: liveStats.activeDonations },
     { path: "/dashboard/requests", icon: FaSearch, label: "Requests", badge: liveStats.pendingRequests },
-    { path: "/dashboard/analytics", icon: FaChartLine, label: "Analytics", badge: null },
     { path: "/dashboard/profile", icon: FaUser, label: "Profile", badge: null }
   ];
 
@@ -106,7 +124,7 @@ const Sidebar = () => {
           {!isCollapsed ? (
             <div className="flex items-center space-x-2">
               <FaHandHoldingHeart className="text-2xl text-indigo-600" />
-              <span className="text-xl font-bold text-gray-900">ShareButes</span>
+              <span className="text-xl font-bold text-gray-900">Impact Board</span>
             </div>
           ) : (
             <div className="flex justify-center">
@@ -354,13 +372,7 @@ const Sidebar = () => {
                     <span className="text-sm font-medium text-gray-900">Request Food</span>
                   </Link>
                 )}
-                <Link
-                  to="/dashboard/analytics"
-                  className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors"
-                >
-                  <FaChartLine className="text-purple-600" />
-                  <span className="text-sm font-medium text-gray-900">View Analytics</span>
-                </Link>
+
               </div>
             </div>
 
@@ -371,7 +383,7 @@ const Sidebar = () => {
                 <div className="flex items-center space-x-3 p-3 bg-gray-50 rounded-lg">
                   <FaHeart className="text-red-500" />
                   <div>
-                    <p className="text-sm font-medium text-gray-900">Joined ShareButes</p>
+                    <p className="text-sm font-medium text-gray-900">Joined ShareBites</p>
                     <p className="text-xs text-gray-500">{new Date(user?.registeredAt).toLocaleDateString()}</p>
                   </div>
                 </div>

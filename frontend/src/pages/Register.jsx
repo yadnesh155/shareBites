@@ -105,7 +105,7 @@ const Register = () => {
           </div>
           <h2 className="mt-6 text-3xl font-bold text-gray-900">Create Account</h2>
           <p className="mt-2 text-sm text-gray-600">
-            Join ShareButes and start making a difference
+            Join ShareBites and start making a difference
           </p>
         </div>
 
